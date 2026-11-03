@@ -1,0 +1,29 @@
+# AI Usage Log
+
+This log records substantive AI assistance used during the MalaysiaCrime
+modernisation project. All AI-assisted suggestions are treated as unverified
+until checked against the legacy source code or runtime behaviour.
+
+- **Decision:** `accepted`, `modified`, `rejected`, or `pending` (awaiting verification).
+- **Evidence:** Commit, PR, issue, test script, or report verifying the outcome.
+- **Metrics policy:** Quantitative figures cited in project reports are taken from
+  verified script outputs (`metrics/*.json` or verification logs) and primary
+  sources rather than AI-generated estimates.
+
+## Activity Log
+
+| # | Date | Task | Tool | Scope of Prompt | Summary of Output | Verification | Decision | Evidence |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 2026-10-19 | Initial risk and issue review (W1) | Claude | Review draft evolution issues and suggest potential legacy defects and migration risks | Candidate defect list covering form validation gaps, CSRF exposure, plain-text passwords, and Markdown rendering risks | Audited manually line by line against commit `29feb37` and tested against the running legacy app; two inaccurate claims (`create.html` missing-error count and Markdown safe-mode exploitability) were corrected | modified | `docs/notes/code-reading.md`, `docs/notes/code-reading-verification.md` |
+| 2 | 2026-10-27 | Edge-case payloads and verification script drafting | Claude Code | Suggest XSS/escaping test payloads and help draft HTTP/Node checks for runtime verification | Candidate JS string-breakout cases, 16-payload Markdown corpus, and initial HTTP/Node check structure | Script reviewed and executed locally on Python 2.7.18 / Django 1.1.4 / Markdown 2.0.3 (31 checks: 28 confirmed, 2 refuted, 1 observed); trailing-backslash claim disproved, newline breakout and `lat=nan` 500 error confirmed; pending re-run in the `python:2.7` container | modified | `scripts/verify/verify_code_reading.py`, `docs/notes/code-reading-verification.md` |
+
+## Documented AI Inaccuracies
+
+Instances where AI-generated hypotheses were disproved during source inspection
+or runtime verification.
+
+| # | AI Claim | Verified Behaviour | How Identified |
+|---|---|---|---|
+| 1 | `create.html` omits error messages for 3 fields (`lat`, `lng`, `zoom`) (log #1) | Error display is omitted for 4 fields: `details` has no error output either (`templates/crime/create.html:78-90`, same in `update.html`) | Manual line-by-line review of the template, later confirmed by an empty-`details` POST returning HTTP 200 with zero rendered error spans |
+| 2 | A `headline` ending with `\` escapes the closing quote of the home page JS string and breaks all map markers (log #2) | The script still executes because `</a>` follows the headline inside the same string literal, so the trailing backslash only escapes `<`. An embedded newline is what triggers a `SyntaxError` | Executing the served `initialize()` function in Node.js with stubbed Google Maps v2 objects |
+| 3 | The `markdown:"safe"` template filter represents a likely active XSS vulnerability in the legacy app (log #1) | Markdown 2.0.3 safe mode neutralised all 16 tested payloads (static HTML inspection). The practical security risk arises during migration, as Markdown 3 removed safe mode | Running the 16-payload corpus through Django 1.1.4's `markdown:"safe"` filter (browser rendering still to be confirmed) |

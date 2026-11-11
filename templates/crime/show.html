@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load url from future %}
 {% load comments %}
 {% load markup %}
 
@@ -34,7 +35,7 @@
     <div class="details span-24 last">{{ crime.details|markdown:"safe" }}</div>
 
     <div class="update span-24 last">
-        <a href="{% url crime-update crime.id %}">Update this Crime Report</a>
+        <a href="{% url 'crime-update' crime.id %}">Update this Crime Report</a>
     </div>
 
     {% get_comment_list for crime as comments %}
@@ -48,7 +49,7 @@
 
     <hr />
     {% get_comment_form for crime as form %}
-    <form action="{% comment_form_target %}" method="post">
+    <form action="{% comment_form_target %}" method="post">{% csrf_token %}
         <div class="label span-4">Your Name:</div>
         <div class="field span-20 last">
             {{ form.name }}&nbsp;&nbsp;&nbsp;<em>Required.</em>

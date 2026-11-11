@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load url from future %}
 
 {% block map_script %}
     <script type="text/javascript">
@@ -52,7 +53,7 @@
 
 {% block content %}
     <div class="title span-24 last"><h1>Update Crime Report</h1></div>
-    <form action="." method="post">
+    <form action="." method="post">{% csrf_token %}
         <div class="label span-4">Headline :</div>
         <div class="field span-20 last">
             {% if form.headline.errors %}<span class="errors">{{ form.headline.errors|join:" // " }}</span><br />{% endif %}
@@ -104,7 +105,7 @@
 
         <div class="label span-4">&nbsp;</div>
         <div class="field span-20 last">
-            <input type="submit" value="Update this Report">&nbsp;&nbsp;&nbsp;&nbsp;<a href="{% url crime-show crime.id %}">Cancel</a>
+            <input type="submit" value="Update this Report">&nbsp;&nbsp;&nbsp;&nbsp;<a href="{% url 'crime-show' crime.id %}">Cancel</a>
         </div>
     </form>
 {% endblock %}

@@ -43,6 +43,9 @@ jobs:
       - name: Apply database migrations
         run: python manage.py migrate --noinput
 
+      - name: Run Django unit and data-migration tests
+        run: python manage.py test tests --verbosity 2
+
       - name: Start Django 5.2 server and run black-box baseline suite
         run: |
           python manage.py runserver 127.0.0.1:8000 --noreload >/tmp/django52.log 2>&1 &

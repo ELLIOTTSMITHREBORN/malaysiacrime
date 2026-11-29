@@ -1,10 +1,9 @@
-from django.conf.urls.defaults import *
+from django.urls import path
 
-from views import *
+from . import views
 
-
-urlpatterns = patterns('',
-    url(r'show/(?P<id>\d+)/$', show, name='crime-show'),
-    url(r'create/$', create, name='crime-create'),
-    url(r'update/(?P<id>\d+)/$', update, name='crime-update'),
-)
+urlpatterns = [
+    path('show/<int:id>/', views.show, name='crime-show'),
+    path('create/', views.create, name='crime-create'),
+    path('update/<int:id>/', views.update, name='crime-update'),
+]

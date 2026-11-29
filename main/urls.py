@@ -1,8 +1,7 @@
-from django.conf.urls.defaults import *
+from django.urls import path
 
-from views import *
+from . import views
 
-
-urlpatterns = patterns('',
-    url(r'^$', index, name='main-index'),
-)
+urlpatterns = [
+    path('', views.index, name='main-index'),
+]

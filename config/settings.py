@@ -75,7 +75,7 @@ INSTALLED_APPS = [
     'django.contrib.humanize',
     'django_comments',
     'crime.apps.CrimeConfig',
-    # 'main' is re-enabled in CR03 once Python 2 view imports are ported.
+    'main',
 ]
 
 SITE_ID = 1

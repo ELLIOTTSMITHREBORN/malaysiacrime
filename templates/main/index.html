@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% load comments %}
 
 {% block map_script %}
     <script type="text/javascript">
@@ -18,13 +17,12 @@
 
                 var crimes = [
                     {% for crime in crimes reversed %}
-                        {% get_comment_count for crime as comment_count %}
                         createMarker(
                             "<span class='headlineinfo'>"
-                            + "<a href='{% url crime-show crime.id %}'>{{crime.headline}}</a></span><br/>"
-                            + "<span class='sublineinfo'>{{ crime.date|timesince:now }} ago at <strong>{{ crime.location }}</strong><br />"
-                            {% if comment_count %}
-                                + "// {{ comment_count }} comment{{ comment_count|pluralize }}"
+                            + "<a href='{% url 'crime-show' crime.id %}'>{{crime.headline}}</a></span><br/>"
+                            + "<span class='sublineinfo'>{{ crime.date|timesince }} ago at <strong>{{ crime.location }}</strong><br />"
+                            {% if crime.comment_count %}
+                                + "// {{ crime.comment_count }} comment{{ crime.comment_count|pluralize }}"
                             {% endif %}
                             + "</span>",
                             {{crime.lat}}, {{crime.lng}}),
@@ -42,19 +40,18 @@
 
 {% block content %}
     <div class="stats span-21 last">
-        Showing <strong>{{ crimes.count }}</strong> of <strong>{{ crimes.count }}</strong> Crime Reports
+        Showing <strong>{{ crimes|length }}</strong> of <strong>{{ total_count }}</strong> Crime Reports
     </div>
     <div id="map_index" class="span-24 last"></div>
 
     {% for crime in crimes %}
-        {% get_comment_count for crime as comment_count %}
-        <div class="headlinelist span-24 last"><h2><a href="{% url crime-show crime.id %}">{{ crime.headline }}</a></h2></div>
+        <div class="headlinelist span-24 last"><h2><a href="{% url 'crime-show' crime.id %}">{{ crime.headline }}</a></h2></div>
         <div class="sublinelist span-24 last">
-            <span>{{ crime.date|timesince:now }}</span> ago at
+            <span>{{ crime.date|timesince }}</span> ago at
             <span class="location">{{ crime.location }}</span>
             reported by <span>{{ crime.author }}</span>
-            {% if comment_count %}
-                // {{ comment_count }} comment{{ comment_count|pluralize }}
+            {% if crime.comment_count %}
+                // {{ crime.comment_count }} comment{{ crime.comment_count|pluralize }}
             {% endif %}
         </div>
     {% endfor %}

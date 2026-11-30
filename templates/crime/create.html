@@ -51,7 +51,7 @@
 
 {% block content %}
     <div class="title span-24 last"><h1>Report a Crime</h1></div>
-    <form action="." method="post">
+    <form action="." method="post">{% csrf_token %}
         <div class="label span-4">Headline :</div>
         <div class="field span-20 last">
             {% if form.headline.errors %}<span class="errors">{{ form.headline.errors|join:" // " }}</span><br />{% endif %}
@@ -73,12 +73,21 @@
         <div class="label span-4">&nbsp;</div>
         <div id="map_create" class="span-20 last"></div>
 
+        {% if form.lat.errors or form.lng.errors or form.zoom.errors %}
+        <div class="label span-4">&nbsp;</div>
+        <div class="field span-20 last">
+            <span class="errors">Please mark the location of the crime on the map.</span>
+        </div>
+        {% endif %}
+
         <div class="span-24 last">{{ form.lat }} {{ form.lng }} {{ form.zoom }}</div>
 
         <div class="label span-4">Details :</div>
         <div class="field span-20 last">
             <em>
-                Please describe the crime in details.<br />{{ form.details }}<br />
+                Please describe the crime in details.<br />
+                {% if form.details.errors %}<span class="errors">{{ form.details.errors|join:" // " }}</span><br />{% endif %}
+                {{ form.details }}<br />
                 You can use the following to format your post:<br />
                 <span style="font-family:courier;">
                 &nbsp;&nbsp;_make the text italic_<br />
@@ -108,7 +117,7 @@
 
         <div class="label span-4">&nbsp;</div>
         <div class="field span-20 last">
-            <input type="submit" value="Report It">&nbsp;&nbsp;&nbsp;&nbsp;<a href="{% url main-index %}">Cancel</a>
+            <input type="submit" value="Report It">&nbsp;&nbsp;&nbsp;&nbsp;<a href="{% url 'main-index' %}">Cancel</a>
         </div>
     </form>
 {% endblock %}

@@ -1,0 +1,15 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+{% comment %}
+Standalone on purpose: Django renders 500.html with an empty context, and a
+template error in base.html must not break the error page as well.
+{% endcomment %}
+<html lang="en">
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<title>Server Error | www.malaysiacrime.com</title>
+</head>
+<body>
+	<h1>Something went wrong on our side.</h1>
+	<p>Please try again later, or go back to the <a href="/">home page</a>.</p>
+</body>
+</html>

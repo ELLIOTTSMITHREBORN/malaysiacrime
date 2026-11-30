@@ -22,7 +22,7 @@
 {% block content %}
     <div class="headline span-24 last"><h1>{{ crime.headline }}</h1></div>
     <div class="subline span-24 last">
-        <span>{{ crime.date|timesince:now }}</span> ago at
+        <span>{{ crime.date|timesince }}</span> ago at
         <span class="location">{{ crime.location }}</span> on {{ crime.date|date:"d M Y" }}
         reported by <span>{{ crime.author }}</span>
         {% get_comment_count for crime as comment_count %}
@@ -34,21 +34,21 @@
     <div class="details span-24 last">{{ crime.details|markdown:"safe" }}</div>
 
     <div class="update span-24 last">
-        <a href="{% url crime-update crime.id %}">Update this Crime Report</a>
+        <a href="{% url 'crime-update' crime.id %}">Update this Crime Report</a>
     </div>
 
     {% get_comment_list for crime as comments %}
     {% for comment in comments %}
         <hr />
         <div class="comment span-24 last">
-            <span>written about <strong>{{ comment.submit_date|timesince:now }}</strong> ago by <strong>{{ comment.name }}</strong>:</span><br />
+            <span>written about <strong>{{ comment.submit_date|timesince }}</strong> ago by <strong>{{ comment.name }}</strong>:</span><br />
             {{ comment.comment|markdown:"safe" }}
         </div>
     {% endfor %}
 
     <hr />
     {% get_comment_form for crime as form %}
-    <form action="{% comment_form_target %}" method="post">
+    <form action="{% comment_form_target %}" method="post">{% csrf_token %}
         <div class="label span-4">Your Name:</div>
         <div class="field span-20 last">
             {{ form.name }}&nbsp;&nbsp;&nbsp;<em>Required.</em>

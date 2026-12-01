@@ -43,6 +43,9 @@ jobs:
       - name: Apply database migrations
         run: python manage.py migrate --noinput
 
+      - name: Load the 2009 sample report (black-box scenarios use report 1)
+        run: python manage.py loaddata crime/fixtures/crimes.json
+
       - name: Run Django unit and data-migration tests
         run: python manage.py test tests --verbosity 2
 

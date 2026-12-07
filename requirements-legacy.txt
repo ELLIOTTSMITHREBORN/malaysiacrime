@@ -1,0 +1,14 @@
+# Legacy runtime for malaysiacrime (2009). Python 2.7 ONLY: will not run on Python 3.
+# Verified on Python 2.7.18 (Docker image python:2.7) on 2026-12-07.
+#
+# Install Django from source, NOT as a wheel. Django 1.1's setup.py only places
+# its templates/media (admin, auth test templates, ...) inside the package when
+# setup.py runs directly. A wheel build puts them under <prefix>/django/ instead,
+# which breaks /admin/ and 16 of Django's own auth tests (TemplateDoesNotExist).
+--no-binary Django
+Django==1.1.4
+
+# Required by the {{ ...|markdown:"safe" }} filter in crime/show.html and the
+# comment templates. Without it, /crime/show/<id>/ returns 500 when DEBUG=True.
+# 2.0.x matches the API Django 1.1's markup filter calls (extensions + safe_mode).
+Markdown==2.0.3

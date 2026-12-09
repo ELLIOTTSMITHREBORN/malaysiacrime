@@ -1,3 +1,5 @@
+import math
+
 from django.conf import settings
 from django.contrib.contenttypes.models import ContentType
 from django.db import models
@@ -51,3 +53,14 @@ class Crime(models.Model):
 
     def __str__(self) -> str:
         return self.headline
+
+    def map_point(self):
+        """Map position for the Leaflet scripts, or None if it cannot be drawn.
+
+        Rendered with json_script. Python's json writes inf and nan as
+        Infinity and NaN, which JSON.parse rejects, so such rows are skipped
+        rather than breaking every map on the page.
+        """
+        if not all(math.isfinite(v) for v in (self.lat, self.lng)):
+            return None
+        return {'lat': self.lat, 'lng': self.lng, 'zoom': self.zoom}

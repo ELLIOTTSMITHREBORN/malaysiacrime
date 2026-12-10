@@ -1,0 +1,51 @@
+digraph ripple {
+  rankdir=LR; splines=true; nodesep=0.35; ranksep=0.9;
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11];
+  edge [fontname="Helvetica", fontsize=9];
+  labelloc=t; fontname="Helvetica-Bold"; fontsize=16;
+  label="CR: hash crime-report edit passwords — ripple effect from the SIS (arrows point from a component to what it depends on)";
+
+  subgraph cluster_sis { label="SIS (level 0) – change directly"; style="rounded,filled"; fillcolor="#fde2e2"; fontsize=12;
+    m  [label="crime/models.py\nCrime.password (max_length 20 → 128)\n+ set_password() / check_password()", fillcolor="#f28b82"];
+    db [label="DB table crime_crime\ncolumn password varchar(20)", fillcolor="#f28b82", shape=cylinder];
+    fc [label="crime/forms.py\nCrimeCreateForm\n(password/password2, save)", fillcolor="#f28b82"];
+    fu [label="crime/forms.py\nCrimeUpdateForm.clean_password\n+ Meta (stop saving raw password)", fillcolor="#f28b82"];
+  }
+  subgraph cluster_l1 { label="Level 1"; style=rounded; fontsize=12;
+    vc [label="crime/views.py\ncreate()", fillcolor="#aecbfa"];
+    vu [label="crime/views.py\nupdate()  (L58 crime.password = \"\")", fillcolor="#aecbfa"];
+    ad [label="crime/admin.py\nCrimeAdmin  [AI]", fillcolor="#f28b82"];
+    fx [label="crime/fixtures/crimes.json\n\"password\": \"123456\"  [AI]", fillcolor="#f28b82"];
+    au [label="django.contrib.auth.models\nget_hexdigest / check_password\n(INSTALLED_APPS)", fillcolor="#aecbfa"];
+    mv [label="main/views.py index()\n(reads Crime, not password)", fillcolor="#e0e0e0", style="rounded,filled,dashed"];
+    mi [label="templates/main/index.html\n(co-change only)", fillcolor="#e0e0e0", style="rounded,filled,dashed"];
+    sk [label="settings_default.py\nSECRET_KEY  [AI]", fillcolor="#e0e0e0", style="rounded,filled,dashed"];
+    rows [label="existing rows in crime_crime\n(plain-text passwords)  [AI]", fillcolor="#fbbc04", style="rounded,filled,dashed", shape=cylinder];
+  }
+  subgraph cluster_l2 { label="Level 2"; style=rounded; fontsize=12;
+    tc [label="templates/crime/create.html\ncrime/templates/crime/create.html", fillcolor="#aecbfa"];
+    tu [label="templates/crime/update.html\ncrime/templates/crime/update.html", fillcolor="#aecbfa"];
+    ct [label="crime/tests/create_tests.py\ntest_post_create (assert L50)", fillcolor="#f28b82"];
+    ut [label="crime/tests/update_tests.py\ntest_post_update / _unmatch", fillcolor="#aecbfa"];
+    st [label="crime/tests/show_tests.py", fillcolor="#aecbfa"];
+    cu [label="crime/urls.py\ncrime-create / crime-update", fillcolor="#aecbfa"];
+  }
+
+  fc -> m [label="inheritance\n(ModelForm Meta.model)"]; fu -> m [label="data (reads\ninstance.password)"]; m -> db [label="data (ORM column)", dir=both];
+  m -> au [label="call"];
+  vc -> fc [label="call"]; vu -> fu [label="call"]; vu -> m [label="data (writes\npassword=\"\")"];
+  ad -> m [label="data (auto ModelAdmin form)"]; fx -> db [label="data (loaddata)"];
+  mv -> m [label="data", style=dashed]; mi -> m [label="co-change", style=dashed];
+  sk -> m [label="configuration?", style=dashed]; rows -> db [label="data", style=dashed];
+  tc -> vc [label="data (form.password)"]; tu -> vu [label="data (form.password)"];
+  ct -> vc [label="call (POST /create/)"]; ut -> vu [label="call (POST /update/1/)"]; ut -> fx [label="data (fixture)"]; st -> fx [label="data (fixture)"];
+  cu -> vc [label="call"]; cu -> vu [label="call"];
+
+  subgraph cluster_key { label="Key"; style=rounded; fontsize=11; rank=sink;
+    k1 [label="modify", fillcolor="#f28b82"]; k2 [label="retest only", fillcolor="#aecbfa"];
+    k3 [label="likely false positive (FPIS)", fillcolor="#e0e0e0", style="rounded,filled,dashed"];
+    k4 [label="possible missing item (DIS)", fillcolor="#fbbc04", style="rounded,filled,dashed"];
+    k5 [label="[AI] = suggested by AI assistant,\nchecked against the code", shape=note, fillcolor="#ffffff"];
+    k1 -> k2 -> k3 -> k4 -> k5 [style=invis];
+  }
+}

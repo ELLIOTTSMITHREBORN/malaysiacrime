@@ -2,21 +2,6 @@
 {% load comments %}
 {% load markup %}
 
-{% block map_script %}
-    <script type="text/javascript">
-        function initialize() {
-            if (GBrowserIsCompatible()) {
-                point = new GLatLng({{ crime.lat }}, {{ crime.lng}});
-                var map = new GMap2(document.getElementById("map_show"));
-                map.setCenter(point, {{ crime.zoom }});
-                map.setUIToDefault();
-                map.disableScrollWheelZoom();
-                map.addOverlay(new GMarker(point))
-            }
-        }
-    </script>
-{% endblock %}
-
 {% block title %}{{ crime.headline }}{% endblock %}
 
 {% block content %}
@@ -30,7 +15,8 @@
             // {{ comment_count }} comment{{ comment_count|pluralize }}
         {% endif %}
     </div>
-    <div id="map_show" class="span-24 last"></div>
+    <div id="map_show" class="span-24 last" data-map="show"></div>
+    {{ crime.map_point|json_script:"map-data" }}
     <div class="details span-24 last">{{ crime.details|markdown:"safe" }}</div>
 
     <div class="update span-24 last">

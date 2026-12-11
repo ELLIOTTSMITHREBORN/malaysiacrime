@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - master
+      - "adapt/**"
+      - "fix/**"
+      - "restructure/**"
+      - "test/**"
+      - "ci/**"
+  pull_request:
+
+jobs:
+  modern-django52:
+    name: Modern Runtime (Python 3.13 / Django 5.2 LTS)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Django system checks (development config)
+        run: python manage.py check
+
+      - name: Run Django deployment security checks
+        env:
+          DJANGO_DEBUG: "false"
+          DJANGO_SECRET_KEY: "ci-deploy-check-ephemeral-key-with-high-character-entropy-0123456789abcdef"
+          DJANGO_ALLOWED_HOSTS: "malaysiacrime.example"
+          DJANGO_SECURE_SSL: "true"
+        run: python manage.py check --deploy
+
+      - name: Apply database migrations
+        run: python manage.py migrate --noinput
+
+      - name: Start Django 5.2 server and run black-box baseline suite
+        run: |
+          python manage.py runserver 127.0.0.1:8000 --noreload >/tmp/django52.log 2>&1 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
+
+          python -c "
+          import time, urllib.request
+          for _ in range(30):
+              try:
+                  urllib.request.urlopen('http://127.0.0.1:8000/admin/login/', timeout=2)
+                  break
+              except Exception:
+                  time.sleep(0.5)
+          else:
+              raise SystemExit('Django 5.2 server failed to start within 15s')
+          "
+
+          python tests/blackbox/run_blackbox.py \
+            --base-url http://127.0.0.1:8000 \
+            --mode modern \
+            --allow-failures \
+            --json-out blackbox-modern.json
+
+      - name: Upload black-box baseline report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blackbox-modern-results
+          path: blackbox-modern.json

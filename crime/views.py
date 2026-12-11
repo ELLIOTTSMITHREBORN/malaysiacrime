@@ -1,68 +1,50 @@
-from datetime import datetime
-
-from django.core.urlresolvers import reverse
 from django.http import HttpResponseRedirect
-from django.shortcuts import get_object_or_404, render_to_response
-from django.template import RequestContext
+from django.shortcuts import get_object_or_404, redirect, render
 
-from forms import CrimeCreateForm, CrimeUpdateForm
-from models import Crime
+from .forms import CrimeCreateForm, CrimeUpdateForm
+from .models import Crime
+
+READ_METHODS = ('GET', 'HEAD')
 
 
 def show(request, id, template_name='crime/show.html'):
-    """
-    Show a reported crime.
-    """
-    if request.method == 'GET':
-        crime = get_object_or_404(Crime, pk=id)
-    else:
+    """Show a reported crime."""
+    if request.method not in READ_METHODS:
         return HttpResponseRedirect(request.path)
+    crime = get_object_or_404(Crime, pk=id)
+    return render(request, template_name, {'crime': crime})
 
-    context = RequestContext(request, {
-        'crime': crime,
-        'now': datetime.now(),
-    })
-    return render_to_response(template_name, context)
 
 def create(request, template_name='crime/create.html'):
-    """
-    Report a crime.
-    """
+    """Report a crime."""
     if request.method == 'POST':
         form = CrimeCreateForm(request.POST)
         if form.is_valid():
             crime = form.save()
-            return HttpResponseRedirect(reverse('crime-show', args=[crime.id]))
-    elif request.method == 'GET':
+            return redirect('crime-show', id=crime.pk)
+    elif request.method in READ_METHODS:
         form = CrimeCreateForm()
     else:
         return HttpResponseRedirect(request.path)
 
-    context = RequestContext(request, {
-        'form': form,
-    })
-    return render_to_response(template_name, context)
-    
+    return render(request, template_name, {'form': form})
+
+
 def update(request, id, template_name='crime/update.html'):
-    """
-    Update an existing crime report.
-    """
+    """Update an existing crime report."""
     crime = get_object_or_404(Crime, pk=id)
-    
+
     if request.method == 'POST':
-        form = CrimeUpdateForm(request.POST, instance=crime)
+        # Bind the form to a separate instance: ModelForm validation copies the
+        # submitted values onto its instance, while the template keeps showing
+        # the stored location after a failed update (2009 behaviour).
+        form = CrimeUpdateForm(request.POST, instance=Crime.objects.get(pk=crime.pk))
         if form.is_valid():
             crime = form.save()
-            return HttpResponseRedirect(reverse('crime-show', args=[crime.id]))
-    elif request.method == 'GET':
-        crime.password = ""
+            return redirect('crime-show', id=crime.pk)
+    elif request.method in READ_METHODS:
         form = CrimeUpdateForm(instance=crime)
     else:
         return HttpResponseRedirect(request.path)
 
-    context = RequestContext(request, {
-        'crime': crime,
-        'form': form,        
-    })
-    return render_to_response(template_name, context)
-
+    return render(request, template_name, {'crime': crime, 'form': form})

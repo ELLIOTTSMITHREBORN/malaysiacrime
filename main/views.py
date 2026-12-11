@@ -1,24 +1,16 @@
-from datetime import datetime
-
-from django.core.urlresolvers import reverse
 from django.http import HttpResponseRedirect
-from django.shortcuts import render_to_response
-from django.template import RequestContext
+from django.shortcuts import render
 
 from crime.models import Crime
 
 
 def index(request, template_name='main/index.html'):
-    """
-    Index page.
-    """
-    if request.method == 'GET':
-        crimes = Crime.objects.all().order_by('-date')[:200]
-    else:
+    """Home page: the 200 most recent reports, newest first."""
+    if request.method not in ('GET', 'HEAD'):
         return HttpResponseRedirect(request.path)
 
-    context = RequestContext(request, {
+    crimes = list(Crime.objects.with_comment_count().order_by('-date', 'pk')[:200])
+    return render(request, template_name, {
         'crimes': crimes,
-        'now': datetime.now(),
+        'total_count': Crime.objects.count(),
     })
-    return render_to_response(template_name, context)

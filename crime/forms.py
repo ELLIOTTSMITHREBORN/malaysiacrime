@@ -3,8 +3,7 @@ from django.contrib.auth.hashers import check_password, make_password
 
 from .models import Crime
 
-# Model fields edited through the report forms. The password is handled
-# separately so the stored PBKDF2 hash is never bound to a form field.
+# password is NOT in Meta.fields on purpose because binding a pbkdf2 hash to a form field is asking for trouble
 CRIME_FORM_FIELDS = ['headline', 'date', 'location', 'lat', 'lng', 'zoom', 'details', 'author']
 
 
@@ -49,6 +48,7 @@ class CrimeUpdateForm(forms.ModelForm):
         fields = CRIME_FORM_FIELDS
 
     def clean_password(self):
+        # 2009 literally did password != self.instance.password in plain text what the hell is this
         password = self.cleaned_data.get('password')
         if not check_password(password, self.instance.password):
             raise forms.ValidationError('The password is incorrect.')

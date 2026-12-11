@@ -170,10 +170,12 @@ class PasswordHandlingTests(TestCase):
         self.assertNotContains(response, 'wrongpw')
 
     def test_failed_update_keeps_both_locations_in_page(self):
-        # 2009: the Maps v2 script uses the stored point while the hidden fields
-        # carry the submitted values after an error.
+        # 2009: the Maps v2 script reset the hidden fields to the stored point
+        # after an error. CR04 (Leaflet) keeps the point the user picked in the
+        # hidden fields; maps.js reads those first and falls back to the stored
+        # point, which is still sent as map-data.
         response = self.client.post(self.url, update_data(password='wrongpw', lat='5.5', lng='100.5', zoom='7'))
-        self.assertContains(response, 'GLatLng(3.1, 101.1)')
+        self.assertContains(response, '"lat": 3.1, "lng": 101.1, "zoom": 13')
         self.assertContains(response, 'name="lat" value="5.5"')
         self.assertContains(response, 'name="lng" value="100.5"')
 
@@ -258,7 +260,8 @@ class HomePageTests(TestCase):
                                is_public=False)
         with self.assertNumQueries(2):  # the reports with their counts, and the total
             response = self.client.get('/')
-        self.assertContains(response, '// 2 comments', count=2)  # list and map info window
+        self.assertContains(response, '// 2 comments', count=1)  # list; the popup text is built by maps.js (CR04)
+        self.assertEqual({m['url']: m['comments'] for m in response.context['map_markers']}[f'/crime/show/{crimes[0].pk}/'], 2)
         counts = {c.pk: c.comment_count for c in response.context['crimes']}
         self.assertEqual(counts[crimes[0].pk], 2)
         self.assertEqual(counts[crimes[1].pk], 0)  # non-public comments are not counted

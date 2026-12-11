@@ -6,11 +6,9 @@
 	<title>{% block title %}{% endblock %} | www.malaysiacrime.com</title>	
 	<link href="{% static 'stylesheets/base.css' %}" rel="stylesheet" type="text/css" media="screen, projection"/>
     <!--[if IE]><link href="/stylesheets/blueprint/ie.css" rel="stylesheet" type="text/css" media="screen, projection"/><![endif]-->
-    <script src="http://maps.google.com/maps?file=api&amp;v=2&amp;key=ABQIAAAAnJLlw5vKfNQWDanaSWeKqRTZlE7kmkEf407ZrC6woqvldhRE3hQPc-s73V-l62omjS2VoIkPROnnog&amp;sensor=false" type="text/javascript"></script>
-    <script src="http://gmaps-utility-library.googlecode.com/svn/trunk/markermanager/release/src/markermanager.js" type="text/javascript"></script>
-    {% block map_script %}{% endblock %}
+    <link href="{% static 'vendor/leaflet-1.9.4/leaflet.css' %}" rel="stylesheet" type="text/css"/>
 </head>
-<body onload="initialize()" onunload="GUnload()">
+<body>
 <div class="container">
 {% block header %}
     <div class="header span-21">
@@ -34,6 +32,10 @@
     </div>
 {% endblock %}
 </div>
+
+{{ map_tiles|json_script:"map-tiles" }}
+<script src="{% static 'vendor/leaflet-1.9.4/leaflet.js' %}" type="text/javascript"></script>
+<script src="{% static 'js/maps.js' %}" type="text/javascript"></script>
 
     <script type="text/javascript">
     var gaJsHost = (("https:" == document.location.protocol) ? "https://ssl." : "http://www.");

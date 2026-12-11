@@ -11,7 +11,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 def _load_dotenv(dotenv_path: Path) -> None:
-    """Load simple KEY=VALUE lines from a local .env file without overriding existing env vars."""
+    # writing a 12 line dotenv loader instead of pulling in another dependency just to read 5 env vars
     if not dotenv_path.is_file():
         return
     for raw_line in dotenv_path.read_text(encoding='utf-8').splitlines():
@@ -102,6 +102,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'crime.context_processors.map_tiles',
             ],
         },
     },
@@ -154,7 +155,7 @@ SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = 'DENY'
 CSRF_COOKIE_HTTPONLY = True
 
-# HTTPS / HSTS deployment controls (enabled via DJANGO_SECURE_SSL=true in production).
+# gated behind an env var because turning on SECURE_SSL_REDIRECT unconditionally breaks local http container tests
 SECURE_SSL = _env_bool('DJANGO_SECURE_SSL', default=not DEBUG)
 if SECURE_SSL:
     SECURE_SSL_REDIRECT = True

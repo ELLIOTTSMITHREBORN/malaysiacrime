@@ -13,10 +13,12 @@
 (function () {
     'use strict';
 
-    var DEFAULT_CREATE = {lat: 3.0, lng: 102.2, zoom: 9};   // 2009 create page centre
-    var DEFAULT_INDEX = {lat: 4.0, lng: 102.2, zoom: 7};    // 2009 home page centre
+    // Same KL-ish centres from 2009, minus the old GOverlay hack.
+    var DEFAULT_CREATE = {lat: 3.0, lng: 102.2, zoom: 9};
+    var DEFAULT_INDEX = {lat: 4.0, lng: 102.2, zoom: 7};
 
     function readJson(id) {
+        // if someone manages to inject malformed json here just return null instead of crashing every map on the site
         var el = document.getElementById(id);
         if (!el) { return null; }
         try { return JSON.parse(el.textContent); } catch (e) { return null; }
@@ -27,6 +29,7 @@
     }
 
     function validPoint(p) {
+        // 2009 sqlite let people save lat=999 and inf with zero validation so we have to babysit every coordinate here before leaflet tries to pan into outer space
         return p !== null && typeof p === 'object' &&
             isNumber(p.lat) && isNumber(p.lng) &&
             p.lat >= -90 && p.lat <= 90 && p.lng >= -180 && p.lng <= 180;
@@ -34,6 +37,7 @@
 
     function makeMap(el, view) {
         var tiles = readJson('map-tiles') || {};
+        // keeping scrollWheelZoom off because nothing is worse than scrolling down a page and accidentally zooming into the south china sea
         var map = L.map(el, {scrollWheelZoom: false});
         L.tileLayer(tiles.url || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
@@ -44,6 +48,7 @@
     }
 
     function popupContent(m) {
+        // yes creating 12 dom nodes by hand is hideous no im not using innerHTML or template strings because someone in 2009 forgot html escaping doesnt stop \x3cimg
         var root = document.createElement('div');
 
         var headline = document.createElement('span');
@@ -128,7 +133,7 @@
         if (start) {
             place(L.latLng(start.lat, start.lng));
         } else {
-            // Nothing marked yet: leave the fields empty so the server asks for a point.
+            // leaving hidden inputs blank on purpose 2009 silently prefilled 3.0 102.2 so every broken submit landed in the middle of pahang what the hell
             latInput.value = '';
             lngInput.value = '';
             zoomInput.value = '';

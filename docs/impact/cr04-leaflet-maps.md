@@ -1,8 +1,18 @@
 ## Summary
 
-CR04 (`adapt/leaflet-maps`). Replaces the four Google Maps API v2 maps with Leaflet 1.9.4 and OpenStreetMap tiles. Map data now reaches JavaScript only through `json_script`, which closes the home-page injection (F03c). A hint about the map is shown next to the hidden coordinate fields, together with an error when they are missing.
+CR04 (`adapt/leaflet-maps`) replaces the four retired Google Maps API v2 maps
+with Leaflet 1.9.4 and OpenStreetMap tiles. All map coordinates and marker text
+now pass to JavaScript through Django's `json_script`, closing the home-page
+info-window injection (F03c). Create and update forms also display a short
+location-picking hint alongside the hidden coordinate fields and show a visible
+error when no point is selected.
 
-Why: Google shut down Maps API v2, and the 2009 key (`ABQIAAAA…`) no longer works, so every page has been running `onload="initialize()"` against an API that no longer loads. The home page also pasted `crime.headline` and `crime.location` into a JavaScript string. Django's HTML escaping leaves `\x3c` and `\x3e` alone, so a headline like `\x3cimg src=x onerror=alert(1)\x3e` became live HTML in the info window.
+Google shut down Maps API v2 and the committed 2009 key (`ABQIAAAA...`) no
+longer loads, leaving every page calling `onload="initialize()"` against missing
+globals. In addition, the 2009 home page concatenated `crime.headline` and
+`crime.location` directly into a double-quoted JavaScript string; because
+Django's HTML escaping leaves `\x3c` and `\x3e` intact, a headline such as
+`\x3cimg src=x onerror=alert(1)\x3e` evaluated into live HTML inside the popup.
 
 Closes #<!-- CR04 issue number -->
 
@@ -65,10 +75,10 @@ Line numbers are **after** the change unless marked *(before)*.
 | **Precision** (SIS entries that changed) | 57 / 67 = **85%** | 6 / 8 = **75%** |
 | **Recall** (changes the SIS predicted) | n/a (new lines) | 6 / 9 = **67%** |
 
-What the SIS missed, and why:
-- **The design ripple** (`main/views.py`, `crime/models.py`, `config/settings.py`): a text search finds where the old API is used. It cannot find where the new design puts things. Moving the data out of templates into `json_script` needs a producer in Python. Lesson: build the SIS from the target design as well as from the old symbols.
-- **`test_views_forms.py:263`**: it depended on the *output* of the removed script (the popup string `// 2 comments`), not on a Maps symbol. Lesson: search the tests for strings the old code *produced*, not just for its symbols.
-- **Non-finite coordinates**: no line of code pointed at it. It came from asking "what can break `JSON.parse`?". The form already rejects `inf`/`nan` (BB18), but legacy rows are not validated, so `map_point()` guards them.
+Notes on what the initial SIS missed:
+- **New data-producer layer (`main/views.py`, `crime/models.py`, `config/settings.py`):** grepping for old `GMap2` symbols finds every call site being removed, but obviously won't point to the new Python side needed to feed `json_script`. In hindsight, an SIS should be seeded from both the removed symbols and the target data flow.
+- **`tests/test_views_forms.py:263`:** this test asserted the rendered string `// 2 comments` twice (list + old inline JS popup), without mentioning any Google Maps symbol. Checking tests for rendered output strings of the removed block would have caught it upfront.
+- **Non-finite legacy coordinates:** caught while sanity-checking `json_script`. Python's `json.dumps(float('inf'))` cheerfully writes bare `Infinity`, which breaks `JSON.parse` across the whole page. Even though Django's form rejects `inf`/`nan`, legacy rows in SQLite weren't validated, so `Crime.map_point()` drops non-finite entries before serialization.
 
 ## Evidence
 

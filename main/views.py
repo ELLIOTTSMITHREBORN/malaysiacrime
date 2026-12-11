@@ -20,11 +20,8 @@ def index(request, template_name='main/index.html'):
 
 
 def map_markers(crimes):
-    """Marker data for the home page map, passed to JavaScript with json_script.
-
-    Oldest first, as in 2009, so the newest marker is drawn on top. The text
-    stays plain text: the script puts it into the popup with textContent.
-    """
+    """Marker data for the home page map, passed to JavaScript with json_script."""
+    # oldest first so newer pins sit on top same as 2009 also skipping whatever cursed inf/nan rows survived in the db
     markers = []
     for crime in reversed(crimes):
         point = crime.map_point()

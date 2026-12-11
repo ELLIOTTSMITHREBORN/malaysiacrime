@@ -9,11 +9,8 @@ from django.db.models.functions import Cast, Coalesce
 
 class CrimeQuerySet(models.QuerySet):
     def with_comment_count(self):
-        """Annotate each report with its public comment count in a single query.
-
-        Matches what {% get_comment_count %} counted per row, without the
-        per-report queries that made the 2009 home page run 402 queries.
-        """
+        """Annotate each report with its public comment count in a single query."""
+        # why did 2009 call get_comment_count twice per row in the template that was 402 queries for one page load what the hell
         from django_comments.models import Comment
 
         counts = (
@@ -55,12 +52,8 @@ class Crime(models.Model):
         return self.headline
 
     def map_point(self):
-        """Map position for the Leaflet scripts, or None if it cannot be drawn.
-
-        Rendered with json_script. Python's json writes inf and nan as
-        Infinity and NaN, which JSON.parse rejects, so such rows are skipped
-        rather than breaking every map on the page.
-        """
+        """Return {lat, lng, zoom} for Leaflet, or None for non-finite rows."""
+        # why does python json.dumps happily output bare Infinity and NaN in 2026 like JSON.parse isnt going to immediately explode on it
         if not all(math.isfinite(v) for v in (self.lat, self.lng)):
             return None
         return {'lat': self.lat, 'lng': self.lng, 'zoom': self.zoom}

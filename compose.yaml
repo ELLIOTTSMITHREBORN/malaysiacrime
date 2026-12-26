@@ -12,7 +12,7 @@ services:
       DJANGO_CSRF_TRUSTED_ORIGINS: "${DJANGO_CSRF_TRUSTED_ORIGINS:-http://127.0.0.1:8000,http://localhost:8000}"
       DJANGO_DB_PATH: "/app/data/db.sqlite3"
       DJANGO_SECURE_SSL: "${DJANGO_SECURE_SSL:-false}"
-      OSM_TILE_URL: "${OSM_TILE_URL:-https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png}"
+      OSM_TILE_URL: "${OSM_TILE_URL:-https://tile.openstreetmap.org/{z}/{x}/{y}.png}"
       OSM_TILE_ATTRIBUTION: "${OSM_TILE_ATTRIBUTION:-&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a> contributors}"
     volumes:
       - sqlite_data:/app/data

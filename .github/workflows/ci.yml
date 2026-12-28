@@ -29,6 +29,14 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      - name: Audit dependencies for known vulnerabilities
+        run: |
+          pip install pip-audit
+          pip-audit -r requirements.txt
+
+      - name: Check tracked files for legacy secrets and trackers
+        run: python scripts/verify/check_no_secrets.py
+
       - name: Run Django system checks (development config)
         run: python manage.py check
 
@@ -49,9 +57,14 @@ jobs:
       - name: Run Django unit and data-migration tests
         run: python manage.py test tests --verbosity 2
 
-      - name: Start Django 5.2 server and run black-box baseline suite
+      - name: Start Django 5.2 server and run black-box suite (25/25 gate)
+        env:
+          DJANGO_DEBUG: "false"
+          DJANGO_SECRET_KEY: "ci-blackbox-ephemeral-key-with-high-character-entropy-0123456789abcdef"
+          DJANGO_ALLOWED_HOSTS: "127.0.0.1,localhost"
+          DJANGO_SECURE_SSL: "false"
         run: |
-          python manage.py runserver 127.0.0.1:8000 --noreload >/tmp/django52.log 2>&1 &
+          python manage.py runserver 127.0.0.1:8000 --noreload --insecure >/tmp/django52.log 2>&1 &
           SERVER_PID=$!
           trap "kill $SERVER_PID 2>/dev/null || true" EXIT
 
@@ -70,10 +83,9 @@ jobs:
           python tests/blackbox/run_blackbox.py \
             --base-url http://127.0.0.1:8000 \
             --mode modern \
-            --allow-failures \
             --json-out blackbox-modern.json
 
-      - name: Upload black-box baseline report
+      - name: Upload black-box results report
         if: always()
         uses: actions/upload-artifact@v4
         with:

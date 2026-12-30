@@ -1,0 +1,22 @@
+{
+  "commit_ref": "modernised (Django 5.2 LTS)",
+  "python_runtime": "Python 3.13",
+  "django_version": "5.2.20 LTS (security support to April 2028)",
+  "known_dependency_vulnerabilities": 0,
+  "known_dependency_vulnerabilities_source": "pip-audit -r requirements.txt (enforced in CI)",
+  "python_app_files": 23,
+  "python_app_loc": 856,
+  "html_templates": 9,
+  "duplicated_template_pairs": 0,
+  "automated_unit_tests": 72,
+  "test_suite_uses_real_templates": true,
+  "blackbox_http_scenarios_total": 25,
+  "blackbox_modern_pass_count": 25,
+  "blackbox_modern_pass_note": "25/25 enforced without --allow-failures in .github/workflows/ci.yml",
+  "csrf_protected_post_endpoints": "3/3",
+  "plaintext_passwords_in_fixtures": 0,
+  "third_party_dead_or_tracking_hosts": [],
+  "third_party_dead_or_tracking_host_count": 0,
+  "clean_setup_commands": 1,
+  "clean_setup_note": "docker compose up --build"
+}

@@ -1,0 +1,26 @@
+{
+  "commit_ref": "v0-legacy-2009 (29feb37)",
+  "python_runtime": "Python 2.6/2.7 (EOL 2020-01-01)",
+  "django_version": "1.1.4 (EOL)",
+  "known_dependency_vulnerabilities": 46,
+  "known_dependency_vulnerabilities_source": "docs/adr/002-target-versions.md (Stage 1 baseline audit)",
+  "python_app_files": 13,
+  "python_app_loc": 233,
+  "html_templates": 11,
+  "duplicated_template_pairs": 3,
+  "automated_unit_tests": 8,
+  "test_suite_uses_real_templates": false,
+  "blackbox_http_scenarios_total": 25,
+  "blackbox_modern_pass_count": 7,
+  "blackbox_modern_pass_note": "7/25 recorded at CR01 foundation baseline (docs/notes/foundation-blackbox-baseline.md)",
+  "csrf_protected_post_endpoints": "0/3",
+  "plaintext_passwords_in_fixtures": 1,
+  "third_party_dead_or_tracking_hosts": [
+    "google-analytics.com",
+    "googlecode.com",
+    "maps.google.com"
+  ],
+  "third_party_dead_or_tracking_host_count": 3,
+  "clean_setup_commands": 10,
+  "clean_setup_note": "Manual Python 2.7/Django 1.1 install, settings_default.py copy, and syncdb"
+}

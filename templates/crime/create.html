@@ -28,7 +28,7 @@
 
         <div class="label span-4">&nbsp;</div>
         <div class="field span-20 last">
-            {% if form.lat.errors or form.lng.errors or form.zoom.errors %}<span class="errors">Please mark the location of the crime on the map.</span><br />{% endif %}
+            {% if form.lat.errors or form.lng.errors or form.zoom.errors %}<span class="errors">Please mark the location of the crime on the map.{% for err in form.map_error_messages %} {{ err }}{% endfor %}</span><br />{% endif %}
             <em>Click the map to mark where it happened. You can drag the marker to adjust it.</em>
         </div>
 

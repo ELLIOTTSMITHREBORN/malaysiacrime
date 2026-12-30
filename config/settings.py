@@ -143,7 +143,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # Configurable OpenStreetMap tile settings for Leaflet integration (CR04, ADR-002).
 OSM_TILE_URL = os.environ.get(
     'OSM_TILE_URL',
-    'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
 )
 OSM_TILE_ATTRIBUTION = os.environ.get(
     'OSM_TILE_ATTRIBUTION',

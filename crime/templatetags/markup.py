@@ -14,6 +14,7 @@ from django.utils.html import escape
 register = template.Library()
 
 
+# django killed contrib.markup in 1.7 and markdown 3 killed safe_mode so enjoy this sad little placeholder until CR06
 @register.filter(is_safe=True)
 def markdown(value, arg=''):
     return linebreaks(escape(value))

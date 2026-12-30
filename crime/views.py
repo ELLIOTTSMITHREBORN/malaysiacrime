@@ -4,6 +4,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from .forms import CrimeCreateForm, CrimeUpdateForm
 from .models import Crime
 
+# 2009 redirected HEAD requests with 302 because they only checked == GET who even writes that
 READ_METHODS = ('GET', 'HEAD')
 
 
@@ -35,9 +36,7 @@ def update(request, id, template_name='crime/update.html'):
     crime = get_object_or_404(Crime, pk=id)
 
     if request.method == 'POST':
-        # Bind the form to a separate instance: ModelForm validation copies the
-        # submitted values onto its instance, while the template keeps showing
-        # the stored location after a failed update (2009 behaviour).
+        # django ModelForm mutates self.instance during _post_clean even when validation fails so we have to refetch the row or a wrong password wipes the stored map coords great framework design honestly
         form = CrimeUpdateForm(request.POST, instance=Crime.objects.get(pk=crime.pk))
         if form.is_valid():
             crime = form.save()

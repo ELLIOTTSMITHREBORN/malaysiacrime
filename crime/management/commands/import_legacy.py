@@ -127,6 +127,7 @@ def comment_row_checksum(
 
 
 def open_readonly_sqlite(db_path: Path) -> sqlite3.Connection:
+    # opening with mode=ro uri so we physically cant corrupt the 2009 dev.db by accident
     resolved = db_path.resolve()
     if not resolved.is_file():
         raise CommandError(f'Legacy SQLite database not found: {resolved}')
@@ -138,6 +139,7 @@ def open_readonly_sqlite(db_path: Path) -> sqlite3.Connection:
 
 def sync_sqlite_sequence(table_name: str) -> None:
     """Advance sqlite_sequence to MAX(id) so subsequent inserts never collide."""
+    # sqlite_sequence doesnt always exist until an autoincrement insert happens so yeah we get to babysit it manually
     if connection.vendor != 'sqlite':
         return
     with connection.cursor() as cursor:
@@ -319,7 +321,7 @@ class Command(BaseCommand):
                         'password': encoded_pw,
                     },
                 )
-                # Bypass auto_now_add / auto_now to preserve exact 2009 timestamps.
+                # auto_now and auto_now_add silently nuke the real 2009 timestamps on save() so we have to do a separate .update() right after because django still has no disable_auto_now flag
                 Crime.objects.filter(pk=pk).update(created_at=created_at, updated_at=updated_at)
 
             sync_sqlite_sequence(Crime._meta.db_table)
@@ -328,6 +330,7 @@ class Command(BaseCommand):
             existing_user_ids = set(UserModel.objects.values_list('id', flat=True))
 
             for crow in legacy_comments:
+                # content_type_id was 11 in 2009 and 10 in django 5.2 because why would primary keys ever stay consistent across 17 years
                 cpk = int(crow['id'])
                 legacy_ct_id = int(crow['content_type_id'])
                 app_label, model_name = legacy_ct_map.get(legacy_ct_id, ('crime', 'crime'))

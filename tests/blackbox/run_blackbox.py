@@ -36,6 +36,7 @@ VALID_REPORT = {
 
 
 class NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    # urllib auto follows 301/302 with no flag to turn it off so here is an entire handler class just to return None what the hell python
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
 

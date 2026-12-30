@@ -1,53 +1,5 @@
 {% extends "base.html" %}
 
-{% block map_script %}
-    <script type="text/javascript">
-        function initialize() {
-            if (GBrowserIsCompatible()) {
-                // ----- show a marker in the middle of map
-                function CrimeMarker() {}
-                CrimeMarker.prototype = new GOverlay();
-                CrimeMarker.prototype.initialize = function(map) {
-                    var div = document.createElement("div");
-                    div.style.position = "absolute";
-                    div.innerHTML = ""
-                        + "<img style='position:absolute;' src='http://maps.google.com/intl/en_ALL/mapfiles/marker.png'>"
-                        + "<img style='position:absolute;' src='http://maps.google.com/intl/en_ALL/mapfiles/shadow50.png'>";
-                    this._div = div;
-                    this._map = map;
-                    map.getPane(G_MAP_MAP_PANE).appendChild(this._div);
-                }
-                CrimeMarker.prototype.remove = function() { this.div_.parentNode.removeChild(this.div_); }
-                CrimeMarker.prototype.copu = function() { return new CrimeMarker(); }
-                CrimeMarker.prototype.redraw = function(force) {
-                    c = this._map.fromLatLngToDivPixel(this._map.getCenter())
-                    this._div.style.top = c.y - 34 + "px";
-                    this._div.style.left = c.x - 10 + "px";
-                }
-
-                // ----- setup map
-                point = new GLatLng({{ crime.lat }}, {{ crime.lng }});
-                var map = new GMap2(document.getElementById("map_update"));
-                map.setCenter(point, {{ crime.zoom }});
-                map.setUIToDefault();
-                map.disableScrollWheelZoom();
-                map.addOverlay(new CrimeMarker())
-
-                document.getElementById("id_lat").value = point.lat()
-                document.getElementById("id_lng").value = point.lng()
-                GEvent.addListener(map, "moveend", function() {
-                    document.getElementById("id_lat").value = map.getCenter().lat()
-                    document.getElementById("id_lng").value = map.getCenter().lng()
-                });
-                document.getElementById("id_zoom").value = map.getZoom();
-                GEvent.addListener(map, "zoomend", function() {
-                    document.getElementById("id_zoom").value = map.getZoom();
-                });
-            }
-        }
-    </script>
-{% endblock %}
-
 {% block title %}Update Crime Report{% endblock %}
 
 {% block content %}
@@ -72,14 +24,14 @@
         </div>
 
         <div class="label span-4">&nbsp;</div>
-        <div id="map_update" class="span-20 last"></div>
+        <div id="map_update" class="span-20 last" data-map="update"></div>
+        {{ crime.map_point|json_script:"map-data" }}
 
-        {% if form.lat.errors or form.lng.errors or form.zoom.errors %}
         <div class="label span-4">&nbsp;</div>
         <div class="field span-20 last">
-            <span class="errors">Please mark the location of the crime on the map.</span>
+            {% if form.lat.errors or form.lng.errors or form.zoom.errors %}<span class="errors">Please mark the location of the crime on the map.</span><br />{% endif %}
+            <em>Click the map to mark where it happened. You can drag the marker to adjust it.</em>
         </div>
-        {% endif %}
 
         <div class="span-24 last">{{ form.lat }} {{ form.lng }} {{ form.zoom }}</div>
 
